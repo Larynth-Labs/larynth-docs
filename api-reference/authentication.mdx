@@ -30,8 +30,13 @@ Each key is limited to the scopes you choose. A request that needs a scope the k
 | `compliance:read`, `compliance:write` | Consent records, revocations, do-not-call entries, pre-dial decisions |
 | `numbers:read`, `numbers:write` | Phone numbers and inbound routing |
 | `knowledge:read`, `knowledge:write` | Knowledge bases and sources |
+| `inbox:read` | Inbox items |
 | `billing:read` | Balance, ledger and rates |
 | `webhooks:read`, `webhooks:write` | Webhook endpoints and deliveries |
+
+When you create a key you can pick the `integration` preset. It is meant for Zapier, Make and n8n. It grants `calls:read`, `bookings:read`, `inbox:read`, `assistants:read`, `contacts:read`, `contacts:write`, `webhooks:read` and `webhooks:write`. A key with exactly these scopes shows `integration` as its access.
+
+`GET /v1/me` works with any API key, whatever its scopes. It returns the workspace (`tenant_id`, `tenant_name`) and the key's `key_id`, `key_name` and `scopes`. Use it to check a key.
 
 Give a key only the scopes it needs. An integration that only reads call results needs `calls:read` and nothing else.
 

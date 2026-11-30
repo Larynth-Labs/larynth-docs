@@ -6453,6 +6453,9 @@
           "callable": {
             "$ref": "#/components/schemas/ContactCallable"
           },
+          "company": {
+            "type": "string"
+          },
           "consent_summary": {
             "enum": [
               "written",
@@ -6469,11 +6472,19 @@
             "format": "date-time",
             "type": "string"
           },
+          "custom_fields": {
+            "additionalProperties": {},
+            "description": "attributes without email, company and notes",
+            "type": "object"
+          },
           "dnc": {
             "$ref": "#/components/schemas/ContactDNC",
             "description": "On createContact this is the check made at creation"
           },
           "e164": {
+            "type": "string"
+          },
+          "email": {
             "type": "string"
           },
           "first_name": {
@@ -6495,6 +6506,9 @@
           },
           "name": {
             "description": "First and last name joined; empty when unknown",
+            "type": "string"
+          },
+          "notes": {
             "type": "string"
           },
           "region": {
@@ -7569,6 +7583,15 @@
       "CreateWebhookRequest": {
         "additionalProperties": false,
         "properties": {
+          "assistant_ids": {
+            "description": "Deliver only events of these agents; omit for every agent",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array",
+            "uniqueItems": true
+          },
           "description": {
             "maxLength": 500,
             "type": "string"
@@ -7649,6 +7672,9 @@
             "minItems": 1,
             "type": "array",
             "uniqueItems": true
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/WebhookMetadata"
           },
           "url": {
             "format": "uri",
@@ -9132,6 +9158,319 @@
         ],
         "type": "object"
       },
+      "InboxAction": {
+        "additionalProperties": false,
+        "properties": {
+          "disabled": {
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "call_back_phone",
+              "call_back_agent",
+              "forward",
+              "snooze",
+              "done",
+              "open_call",
+              "teach",
+              "see_calls",
+              "review_campaign",
+              "resume_campaign",
+              "top_up",
+              "approve",
+              "reject",
+              "confirm",
+              "decline",
+              "reconnect",
+              "open_tool",
+              "review_tool",
+              "open_agent"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "role",
+              "outbound_locked"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "disabled"
+        ],
+        "type": "object"
+      },
+      "InboxCaller": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "e164": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "carrier_dropped",
+              "rang_out"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "e164",
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
+      "InboxContact": {
+        "additionalProperties": false,
+        "properties": {
+          "e164": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InboxDone": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by_name": {
+            "type": "string"
+          },
+          "by_user_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "manual",
+              "auto"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "via"
+        ],
+        "type": "object"
+      },
+      "InboxItem": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/InboxAction"
+            },
+            "type": "array"
+          },
+          "assigned_to": {
+            "$ref": "#/components/schemas/InboxUser"
+          },
+          "assistant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "campaign_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/InboxContact"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "done": {
+            "$ref": "#/components/schemas/InboxDone"
+          },
+          "due_by": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "customers",
+              "running"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "callback",
+              "message",
+              "teach",
+              "dropped_callers",
+              "campaign_paused",
+              "balance_runway",
+              "spending_request",
+              "customer_alert",
+              "booking_confirm",
+              "integration_disconnected",
+              "tool_disconnected",
+              "tool_changed",
+              "booking_changed"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "params": {
+            "$ref": "#/components/schemas/InboxParams"
+          },
+          "snoozed_until": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "spending_request_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "done",
+              "snoozed"
+            ],
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "accent",
+              "neutral",
+              "warn",
+              "stop"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "group",
+          "tone",
+          "state",
+          "created_at",
+          "updated_at",
+          "params",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "InboxParams": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "enum": [
+              "missed_calls_spike",
+              "transfers_failing",
+              "tool_failing"
+            ],
+            "type": "string"
+          },
+          "balance_micro": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "booking_id": {
+            "description": "booking_confirm: the booking to confirm or decline; booking_changed: the booking changed by phone",
+            "format": "uuid",
+            "type": "string"
+          },
+          "callback_by": {
+            "description": "As the caller said it, for example \"before 10\"",
+            "type": "string"
+          },
+          "callers": {
+            "items": {
+              "$ref": "#/components/schemas/InboxCaller"
+            },
+            "type": "array"
+          },
+          "campaign_name": {
+            "type": "string"
+          },
+          "opt_outs": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pause_reason": {
+            "type": "string"
+          },
+          "pending_calls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "question": {
+            "type": "string"
+          },
+          "request_amount_micro": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "request_kind": {
+            "enum": [
+              "number_purchase",
+              "campaign_launch"
+            ],
+            "type": "string"
+          },
+          "runway_days": {
+            "format": "double",
+            "type": "number"
+          },
+          "snippet": {
+            "$ref": "#/components/schemas/InboxSnippet"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "tool_id": {
+            "description": "tool_disconnected and tool_changed: the workspace or MCP tool",
+            "format": "uuid",
+            "type": "string"
+          },
+          "tool_kind": {
+            "enum": [
+              "workspace_http",
+              "mcp"
+            ],
+            "type": "string"
+          },
+          "tool_name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "InboxSnippet": {
         "additionalProperties": false,
         "properties": {
@@ -9156,6 +9495,23 @@
           "speaker",
           "at_ms",
           "text"
+        ],
+        "type": "object"
+      },
+      "InboxUser": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
         ],
         "type": "object"
       },
@@ -11033,6 +11389,117 @@
         ],
         "type": "object"
       },
+      "Me": {
+        "additionalProperties": false,
+        "properties": {
+          "key_id": {
+            "description": "API key callers only: the public key id from lx_<key_id>_<secret>",
+            "type": "string"
+          },
+          "key_name": {
+            "description": "API key callers only",
+            "type": "string"
+          },
+          "memberships": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceSummary"
+            },
+            "type": "array"
+          },
+          "operator": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "description": "Actions allowed in this workspace",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prompts": {
+            "$ref": "#/components/schemas/MePrompts"
+          },
+          "scopes": {
+            "description": "API key callers only",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "session": {
+            "$ref": "#/components/schemas/MeSession"
+          },
+          "tenant_id": {
+            "description": "The workspace of the session or API key",
+            "format": "uuid",
+            "type": "string"
+          },
+          "tenant_name": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/WorkspaceSummary",
+            "description": "Workspace of this session; absent before a workspace exists"
+          }
+        },
+        "required": [
+          "user",
+          "memberships",
+          "operator",
+          "session",
+          "prompts",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "MePrompts": {
+        "additionalProperties": false,
+        "properties": {
+          "mfa_setup": {
+            "description": "Owners and Admins without two-step",
+            "type": "boolean"
+          },
+          "terms_update": {
+            "description": "The current Terms or Privacy Policy has not been accepted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mfa_setup",
+          "terms_update"
+        ],
+        "type": "object"
+      },
+      "MeSession": {
+        "additionalProperties": false,
+        "properties": {
+          "authenticated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mfa_satisfied": {
+            "type": "boolean"
+          },
+          "reauth_until": {
+            "description": "Until when re-authenticated operations need no new check",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "authenticated_at",
+          "mfa_satisfied"
+        ],
+        "type": "object"
+      },
       "MonthlySpendLimit": {
         "additionalProperties": false,
         "properties": {
@@ -11970,6 +12437,29 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/DncCheck"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "description": "Cursor for the next page; null on the last page",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "PageInboxItem": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/InboxItem"
             },
             "type": "array"
           },
@@ -15534,6 +16024,61 @@
         },
         "type": "object"
       },
+      "UpsertContactByPhoneRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "custom_fields": {
+            "additionalProperties": {},
+            "description": "Merged into the existing custom fields; a null value removes the key",
+            "type": "object"
+          },
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "first_name": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "last_name": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "tags": {
+            "description": "Replaces the tags when present",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertContactByPhoneResult": {
+        "additionalProperties": false,
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contact",
+          "created"
+        ],
+        "type": "object"
+      },
       "Usage": {
         "additionalProperties": false,
         "properties": {
@@ -15694,6 +16239,43 @@
         ],
         "type": "object"
       },
+      "User": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "created_at",
+          "mfa_enabled"
+        ],
+        "type": "object"
+      },
       "ValidateAssistantFlowRequest": {
         "additionalProperties": false,
         "properties": {
@@ -15839,6 +16421,13 @@
       "WebhookEndpoint": {
         "additionalProperties": false,
         "properties": {
+          "assistant_ids": {
+            "description": "When not empty, only events of these agents are delivered",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "consecutive_failures": {
             "format": "int64",
             "type": "integer"
@@ -15871,6 +16460,15 @@
             "description": "Last 4 characters of the current signing secret",
             "type": "string"
           },
+          "source": {
+            "description": "The integration that manages this endpoint; absent for endpoints created by hand",
+            "enum": [
+              "zapier",
+              "make",
+              "n8n"
+            ],
+            "type": "string"
+          },
           "stats_24h": {
             "$ref": "#/components/schemas/WebhookStats"
           },
@@ -15896,6 +16494,7 @@
           "event_types",
           "status",
           "consecutive_failures",
+          "assistant_ids",
           "stats_24h",
           "created_at",
           "updated_at"
@@ -15905,6 +16504,13 @@
       "WebhookEndpointWithSecret": {
         "additionalProperties": false,
         "properties": {
+          "assistant_ids": {
+            "description": "When not empty, only events of these agents are delivered",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "consecutive_failures": {
             "format": "int64",
             "type": "integer"
@@ -15941,6 +16547,15 @@
             "description": "Last 4 characters of the current signing secret",
             "type": "string"
           },
+          "source": {
+            "description": "The integration that manages this endpoint; absent for endpoints created by hand",
+            "enum": [
+              "zapier",
+              "make",
+              "n8n"
+            ],
+            "type": "string"
+          },
           "stats_24h": {
             "$ref": "#/components/schemas/WebhookStats"
           },
@@ -15967,9 +16582,54 @@
           "event_types",
           "status",
           "consecutive_failures",
+          "assistant_ids",
           "stats_24h",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "WebhookEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "examples": [
+              "2026-12-01"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Same as created_at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created_at",
+          "tenant_id",
+          "timestamp",
+          "data"
         ],
         "type": "object"
       },
@@ -16096,6 +16756,21 @@
         ],
         "type": "object"
       },
+      "WebhookMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "description": "Set by the Zapier, Make and n8n apps so the dashboard can label the endpoint",
+            "enum": [
+              "zapier",
+              "make",
+              "n8n"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "WebhookReplay": {
         "additionalProperties": false,
         "properties": {
@@ -16191,6 +16866,68 @@
         "required": [
           "event_id",
           "delivered"
+        ],
+        "type": "object"
+      },
+      "WorkspaceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "api_base": {
+            "description": "API base URL of the workspace's home region",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_used_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mcp_url": {
+            "description": "Hosted MCP server of the workspace's home region",
+            "format": "uri",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "enum": [
+              "us",
+              "eu",
+              "apac"
+            ],
+            "type": "string"
+          },
+          "require_mfa": {
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "member",
+              "viewer"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "status",
+          "region",
+          "api_base",
+          "require_mfa"
         ],
         "type": "object"
       },
@@ -27308,6 +28045,17 @@
             }
           },
           {
+            "description": "Same as e164; send the plus sign as %2B",
+            "explode": false,
+            "in": "query",
+            "name": "phone",
+            "schema": {
+              "description": "Same as e164; send the plus sign as %2B",
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
             "description": "Name, at least 3 digits of the number, or a tag",
             "explode": false,
             "in": "query",
@@ -27566,6 +28314,88 @@
           }
         ],
         "summary": "Tag, untag, mark do-not-call or add to a campaign; selections over 1,000 run as a job",
+        "tags": [
+          "contacts"
+        ],
+        "x-larynth-auth": "session_or_api_key",
+        "x-larynth-min-role": "member",
+        "x-larynth-scope": "contacts:write",
+        "x-larynth-sdk": true
+      }
+    },
+    "/v1/contacts/by-phone/{e164}": {
+      "put": {
+        "operationId": "upsertContactByPhone",
+        "parameters": [
+          {
+            "description": "E.164 number; the plus sign may be sent as %2B",
+            "in": "path",
+            "name": "e164",
+            "required": true,
+            "schema": {
+              "description": "E.164 number; the plus sign may be sent as %2B",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertContactByPhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertContactByPhoneResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "contacts:write"
+            ]
+          }
+        ],
+        "summary": "Create or update a contact by phone number; omitted fields are left as they are",
         "tags": [
           "contacts"
         ],
@@ -28424,6 +29254,111 @@
         "x-larynth-auth": "session_or_api_key",
         "x-larynth-min-role": "viewer",
         "x-larynth-scope": "numbers:read",
+        "x-larynth-sdk": true
+      }
+    },
+    "/v1/inbox-items": {
+      "get": {
+        "operationId": "listInboxItemsNewest",
+        "parameters": [
+          {
+            "description": "Page size",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Page size",
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from next_cursor of the previous page",
+            "explode": false,
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "Opaque cursor from next_cursor of the previous page",
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only items of this agent",
+            "explode": false,
+            "in": "query",
+            "name": "assistant_id",
+            "schema": {
+              "description": "Only items of this agent",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "snoozed",
+                "done"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageInboxItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "inbox:read"
+            ]
+          }
+        ],
+        "summary": "Inbox items, newest first, optionally of one agent",
+        "tags": [
+          "inbox"
+        ],
+        "x-larynth-auth": "session_or_api_key",
+        "x-larynth-min-role": "viewer",
+        "x-larynth-scope": "inbox:read",
         "x-larynth-sdk": true
       }
     },
@@ -31308,6 +32243,56 @@
         "x-larynth-sdk": true
       }
     },
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Current user, workspace, session and prompts; with an API key, the workspace, key name and scopes",
+        "tags": [
+          "auth"
+        ],
+        "x-larynth-auth": "session_or_api_key",
+        "x-larynth-min-role": "user",
+        "x-larynth-sdk": true
+      }
+    },
     "/v1/numbers": {
       "get": {
         "operationId": "listNumbers",
@@ -33386,6 +34371,76 @@
           }
         ],
         "summary": "Webhook event catalogue with groups, labels and the retry policy",
+        "tags": [
+          "webhooks"
+        ],
+        "x-larynth-action": "developers.read",
+        "x-larynth-auth": "session_or_api_key",
+        "x-larynth-min-role": "member",
+        "x-larynth-scope": "webhooks:read",
+        "x-larynth-sdk": true
+      }
+    },
+    "/v1/webhooks/event-types/{type}/sample": {
+      "get": {
+        "operationId": "getWebhookEventSample",
+        "parameters": [
+          {
+            "description": "call.ended, call.analyzed, booking.created, booking.cancelled or inbox.item.created",
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "description": "call.ended, call.analyzed, booking.created, booking.cancelled or inbox.item.created",
+              "maxLength": 80,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEnvelope"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          }
+        ],
+        "summary": "Sample delivery of an event type, built by the same encoder as real deliveries",
         "tags": [
           "webhooks"
         ],

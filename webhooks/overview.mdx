@@ -41,6 +41,27 @@ The response includes a `secret` that starts with `whsec_`. It is shown once. St
 
 The URL must use HTTPS and must not contain credentials. Addresses on private or internal networks are refused with `webhook.url_not_allowed`. Creating endpoints needs the `webhooks:write` scope and an admin role.
 
+## Limit an endpoint to some agents
+
+Pass `assistant_ids` when you create an endpoint to receive events for those agents only. It takes up to 50 agent ids. Leave it out to receive events for every agent.
+
+An endpoint with an agent list does not get events that have no agent, such as billing events. The endpoint shows the list as `assistant_ids`.
+
+```bash
+curl https://api-us.larynth.com/v1/webhooks \
+  -H "Authorization: Bearer $LARYNTH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/hooks/larynth",
+    "event_types": ["call.ended"],
+    "assistant_ids": ["3f1c6e0a-5b1d-4c3e-9a57-2d0f4c8d1e11"]
+  }'
+```
+
+## Zapier, Make and n8n
+
+The Zapier, Make and n8n apps create endpoints with `"metadata": {"source": "zapier"}`. The value is `zapier`, `make` or `n8n`. The endpoint returns it as `source`, and the dashboard uses it to label the endpoint.
+
 ## The request Larynth sends
 
 Each delivery is a `POST` with a JSON body and these headers.
@@ -55,12 +76,15 @@ Each delivery is a `POST` with a JSON body and these headers.
 
 The signing scheme follows the [Standard Webhooks](https://www.standardwebhooks.com) specification.
 
-The body has the same four fields for every event.
+The body has the same seven fields for every event.
 
 ```json
 {
   "id": "msg_0123456789abcdef",
   "type": "call.ended",
+  "api_version": "2026-12-01",
+  "created_at": "2026-11-01T12:00:00Z",
+  "tenant_id": "0b6c1f7e-2a54-4d9b-8c3e-7a1d5f9e4b20",
   "timestamp": "2026-11-01T12:00:00Z",
   "data": {
     "call_id": "c1"
@@ -72,7 +96,10 @@ The body has the same four fields for every event.
 | --- | --- |
 | `id` | The message id. Same value as the `webhook-id` header. Use it to ignore duplicates. |
 | `type` | The event type. See [events](/webhooks/events). |
-| `timestamp` | When the event was created, RFC 3339 in UTC. |
+| `api_version` | The version of the event format. Currently `2026-12-01`. |
+| `created_at` | When the event was created, RFC 3339 in UTC. |
+| `tenant_id` | Your workspace id. |
+| `timestamp` | Same value as `created_at`. Kept for older handlers. |
 | `data` | The event payload. The fields depend on `type`. |
 
 ## Respond quickly
@@ -98,6 +125,8 @@ If your endpoint times out, can't be reached or returns anything other than `2xx
 
 After the last attempt the delivery is marked `failed` and Larynth stops trying that message.
 
+If an endpoint created by Zapier, Make or n8n answers `410 Gone`, Larynth deletes the endpoint. This is how those apps stop a zap, scenario or workflow that was turned off. A `410` from any other endpoint counts as a failure like any other non-`2xx`. Test events never delete an endpoint.
+
 If an endpoint fails 50 deliveries in a row, Larynth disables it. Its `status` becomes `disabled` and `disabled_reason` says why. A successful delivery resets the counter. Fix the problem and re-enable the endpoint with `PATCH /v1/webhooks/{id}`.
 
 Delivery is at least once. The same event can arrive more than once, so make your handler safe to run twice by keying on `id`.
@@ -109,5 +138,6 @@ Delivery is at least once. The same event can arrive more than once, so make you
 </Frame>
 
 - `POST /v1/webhooks/{id}/test` sends a test event to your endpoint. The `data` of a test event is `{"test": true, "message": "This is a test event from Larynth."}`.
+- `GET /v1/webhooks/event-types/{type}/sample` returns a sample event for `call.ended`, `call.analyzed`, `booking.created`, `booking.cancelled` or `inbox.item.created`. Nothing is sent.
 - `GET /v1/webhooks/{id}/deliveries` lists attempts with status, response code, response time and a short excerpt of your response. Filter by `status`.
 - `POST /v1/webhooks/{id}/rotate-secret` issues a new secret. The old secret stays valid for 24 hours, and during that time every delivery carries a signature for each secret. See [verify signatures](/webhooks/verify-signatures#rotate-a-secret).

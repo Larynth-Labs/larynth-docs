@@ -370,6 +370,7 @@
               "GET /v1/contacts",
               "POST /v1/contacts",
               "POST /v1/contacts/bulk",
+              "PUT /v1/contacts/by-phone/{e164}",
               "GET /v1/contacts/imports",
               "POST /v1/contacts/imports",
               "GET /v1/contacts/imports/{id}",
@@ -379,6 +380,32 @@
               "PATCH /v1/contacts/{id}",
               "GET /v1/contacts/{id}/dnc-checks",
               "GET /v1/contacts/{id}/timeline"
+            ]
+          },
+          {
+            "group": "Inbox",
+            "icon": "inbox",
+            "openapi": {
+              "source": "api-reference/openapi.json",
+              "overlays": [
+                "api-reference/overlays/playground-off.overlay.yaml"
+              ]
+            },
+            "pages": [
+              "GET /v1/inbox-items"
+            ]
+          },
+          {
+            "group": "Current key",
+            "icon": "key-round",
+            "openapi": {
+              "source": "api-reference/openapi.json",
+              "overlays": [
+                "api-reference/overlays/playground-off.overlay.yaml"
+              ]
+            },
+            "pages": [
+              "GET /v1/me"
             ]
           },
           {
@@ -566,6 +593,7 @@
               "GET /v1/webhooks",
               "POST /v1/webhooks",
               "GET /v1/webhooks/event-types",
+              "GET /v1/webhooks/event-types/{type}/sample",
               "DELETE /v1/webhooks/{id}",
               "GET /v1/webhooks/{id}",
               "PATCH /v1/webhooks/{id}",

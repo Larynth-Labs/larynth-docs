@@ -11,12 +11,24 @@ Every event arrives in the same envelope. Only `data` changes. Fields marked opt
 {
   "id": "msg_0123456789abcdef",
   "type": "call.ended",
+  "api_version": "2026-12-01",
+  "created_at": "2026-11-01T12:00:00Z",
+  "tenant_id": "0b6c1f7e-2a54-4d9b-8c3e-7a1d5f9e4b20",
   "timestamp": "2026-11-01T12:00:00Z",
   "data": {}
 }
 ```
 
+`created_at` and `timestamp` carry the same value. `timestamp` stays for older handlers. Use `created_at` in new code.
+
 When you create an endpoint, `event_types` lists the types it receives. It needs at least one type. `GET /v1/webhooks/event-types` returns the current list.
+
+`GET /v1/webhooks/event-types/{type}/sample` returns a full sample envelope for one type, built the same way as a real delivery. It works for `call.ended`, `call.analyzed`, `booking.created`, `booking.cancelled` and `inbox.item.created`. Other types return `404`. It needs the `webhooks:read` scope.
+
+```bash
+curl https://api-us.larynth.com/v1/webhooks/event-types/booking.cancelled/sample \
+  -H "Authorization: Bearer $LARYNTH_API_KEY"
+```
 
 Amounts ending in `_micro` are micro-USD, millionths of a dollar. Times are UTC in RFC 3339; `started_at` and `answered_at` on call events carry fractional seconds. The examples use made-up data.
 
@@ -902,7 +914,9 @@ A booking was cancelled.
   "caller_e164_masked": "+1********0123",
   "service": "Consultation",
   "assistant_id": "3f1c6e0a-5b1d-4c3e-9a57-2d0f4c8d1e11",
-  "call_id": "call_01J9ZK3Q8M2V7X4N6P5R1T0WYB"
+  "call_id": "call_01J9ZK3Q8M2V7X4N6P5R1T0WYB",
+  "cancelled_at": "2026-11-02T09:14:00Z",
+  "reason": "Caller asked to cancel"
 }
 ```
 
@@ -917,6 +931,8 @@ A booking was cancelled.
 | `service` | Optional. |
 | `assistant_id` | Optional. |
 | `call_id` | Optional. |
+| `cancelled_at` | When the booking was cancelled. |
+| `reason` | Optional. Why it was cancelled. |
 
 ### booking.declined
 
