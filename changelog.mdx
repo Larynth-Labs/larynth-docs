@@ -7,6 +7,59 @@ sidebarTitle: "Changelog"
 keywords: ["changelog", "release notes", "updates", "whats new"]
 ---
 
+<Update label="December 6, 2026" description="Product" tags={["Product"]}>
+  ## Widget on its own address
+
+  New installs use `https://widget.larynth.com/v1.js`.
+  You can pin an exact file with a Subresource Integrity hash.
+  Embeds that use the old address keep working.
+  See [Website voice widget](/guides/website-widget).
+</Update>
+
+<Update label="December 1, 2026" description="Developers" tags={["Developers"]}>
+  ## Integrations
+
+  Zapier, Make and n8n apps connect with an `integration` API key.
+  `GET /v1/me` identifies the key, `GET /v1/inbox-items` lists the inbox and `GET /v1/contacts/by-phone/{e164}` finds a contact.
+  `GET /v1/webhooks/event-types/{type}/sample` returns a sample payload for each event type.
+  See [Webhooks](/webhooks/overview).
+</Update>
+
+<Update label="December 1, 2026" description="Product" tags={["Product"]}>
+  ## Replace your authenticator app
+
+  Replace your authenticator app from your security settings.
+  Your old app and recovery codes stay valid until the new app is confirmed.
+</Update>
+
+<Update label="November 30, 2026" description="Product" tags={["Product"]}>
+  ## Flows on live models
+
+  Flows now run on live models that support them.
+  The agent page shows a Flows chip next to the live model.
+</Update>
+
+<Update label="November 30, 2026" description="Product" tags={["Product"]}>
+  ## Redaction on by default
+
+  New workspaces start with redaction on for card, SSN, bank and government ID numbers.
+  You can change it in workspace settings.
+</Update>
+
+<Update label="November 27, 2026" description="Product" tags={["Product"]}>
+  ## Live mode on the agent page
+
+  Switch an agent to live mode from the agent page.
+  Pick a live model, a voice and fallbacks, and see the price and typical latency before you save.
+</Update>
+
+<Update label="November 26, 2026" description="Product" tags={["Product"]}>
+  ## Passkeys and recovery codes
+
+  Sign in with a passkey, or use one as your second step.
+  Your first passkey comes with a set of recovery codes. Keep them somewhere safe.
+</Update>
+
 <Update label="November 21, 2026" description="Developers" tags={["Developers"]}>
   ## API reference
 

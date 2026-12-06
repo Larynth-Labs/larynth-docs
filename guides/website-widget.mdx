@@ -12,10 +12,22 @@ The widget adds a call button to your website. A visitor taps it, allows the mic
 Open **Website widget** in the dashboard, pick a published agent, add your site and turn the widget on. Then paste the code before the closing `</body>` tag on every page that should show the button:
 
 ```html
-<script src="https://app.larynth.com/widget/v1.js" data-key="lxpk_..." async></script>
+<script src="https://widget.larynth.com/v1.js" data-key="lxpk_..." async></script>
 ```
 
-The key is safe to show in page source. It works only on the sites you allow. If it leaks, replace it in the dashboard and update your pages. The old `/widget.js` address keeps working, but new installs should use `/widget/v1.js`.
+The key is safe to show in page source. It works only on the sites you allow. If it leaks, replace it in the dashboard and update your pages.
+
+The script is cached for 5 minutes, so fixes reach your site soon after we release them. Embeds that use `https://app.larynth.com/widget/v1.js` keep working. New installs should use the address above.
+
+## Pin a version
+
+To lock your site to one exact file, use a pinned address and a Subresource Integrity hash:
+
+```html
+<script src="https://widget.larynth.com/v1/<hash>.js" integrity="sha384-..." crossorigin="anonymous" data-key="lxpk_..." async></script>
+```
+
+Find the current file name and its `sha384` hash in `https://widget.larynth.com/manifest.json`. A pinned file never changes. You must update the address yourself to get new releases.
 
 ## Allowed sites
 
@@ -62,7 +74,7 @@ window.addEventListener('larynth:call-ended', (event) => {
 If your site sets a content security policy, allow the widget's origin:
 
 ```text
-script-src https://app.larynth.com; connect-src https://app.larynth.com; frame-src https://app.larynth.com
+script-src https://widget.larynth.com; frame-src https://widget.larynth.com; connect-src https://api-us.larynth.com
 ```
 
 ## Troubleshooting
