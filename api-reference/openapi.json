@@ -2761,7 +2761,7 @@
             ]
           },
           "promo_credit_micro": {
-            "description": "Free credit (signup and promotions), spent before available funds on browser test and inbound calls",
+            "description": "Free credit (signup and promotions), spent before available funds on browser test calls only",
             "format": "int64",
             "type": "integer"
           },
@@ -2965,6 +2965,32 @@
         },
         "required": [
           "e164_masked"
+        ],
+        "type": "object"
+      },
+      "BookingCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "needs_check": {
+            "description": "bookings whose calendar outcome is unknown",
+            "format": "int64",
+            "type": "integer"
+          },
+          "pending_approval": {
+            "description": "bookings waiting for the owner's approval",
+            "format": "int64",
+            "type": "integer"
+          },
+          "upcoming": {
+            "description": "confirmed bookings that have not started",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "upcoming",
+          "pending_approval",
+          "needs_check"
         ],
         "type": "object"
       },
@@ -4450,11 +4476,13 @@
             "type": "string"
           },
           "launch_price": {
-            "description": "The workspace's launch price applied to this line",
+            "deprecated": true,
+            "description": "Deprecated; set only on lines billed under the retired launch price",
             "type": "boolean"
           },
           "list_price_micro": {
-            "description": "Per-minute list price the launch price replaced; only with launch_price",
+            "deprecated": true,
+            "description": "Deprecated; per-minute list price on lines billed under the retired launch price",
             "format": "int64",
             "type": "integer"
           },
@@ -11488,7 +11516,7 @@
             "type": "array"
           },
           "base_micro_per_min": {
-            "description": "The call-minute rate for live mode, after any launch price",
+            "description": "The call-minute rate for live mode",
             "format": "int64",
             "type": "integer"
           },
@@ -14513,7 +14541,7 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
-            "description": "base is the call-minute rate after any launch price; the others are premiums",
+            "description": "base is the call-minute rate; the others are premiums",
             "enum": [
               "base",
               "stt",
@@ -14848,7 +14876,8 @@
               "branded_brand_month",
               "rnd_check",
               "widget_minute",
-              "simulation_attempt"
+              "simulation_attempt",
+              "toll_free_minute"
             ],
             "type": "string"
           },
@@ -14899,7 +14928,8 @@
           },
           "launch_price": {
             "$ref": "#/components/schemas/LaunchPrice",
-            "description": "Only while this workspace's launch window is open"
+            "deprecated": true,
+            "description": "Deprecated; launch pricing is retired and this is always absent"
           },
           "trial": {
             "$ref": "#/components/schemas/TrialTerms"
@@ -14951,7 +14981,8 @@
             "type": "string"
           },
           "list_price_micro": {
-            "description": "Price before the launch price",
+            "deprecated": true,
+            "description": "Deprecated; always absent",
             "format": "int64",
             "type": "integer"
           },
@@ -22398,7 +22429,7 @@
             ]
           }
         ],
-        "summary": "Customer rate card: per-minute and monthly prices, free rules, trial terms, premium pass-through and this workspace's launch price",
+        "summary": "Customer rate card: per-minute and monthly prices, free rules, trial terms and premium pass-through",
         "tags": [
           "billing"
         ],
@@ -22452,7 +22483,7 @@
             ]
           }
         ],
-        "summary": "Rates in force; the launch price is not a rate row and is not listed",
+        "summary": "Rates in force",
         "tags": [
           "billing"
         ],
@@ -23300,6 +23331,70 @@
           }
         ],
         "summary": "List bookings agents made",
+        "tags": [
+          "bookings"
+        ],
+        "x-larynth-auth": "session_or_api_key",
+        "x-larynth-min-role": "viewer",
+        "x-larynth-scope": "bookings:read",
+        "x-larynth-sdk": true
+      }
+    },
+    "/v1/bookings/counts": {
+      "get": {
+        "operationId": "countBookings",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "connection_id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingCounts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "bookings:read"
+            ]
+          }
+        ],
+        "summary": "Count bookings by state",
         "tags": [
           "bookings"
         ],
@@ -36635,7 +36730,7 @@
       "code": "assistant.daily_limit",
       "status": 429,
       "type": "https://larynth.com/problems/assistant.daily_limit",
-      "title": "The workspace used today's Assistant turns"
+      "title": "Daily assistant limit reached. Try again tomorrow."
     },
     {
       "code": "assistant.disabled",
@@ -36942,12 +37037,6 @@
       "status": 402,
       "type": "https://larynth.com/problems/billing.insufficient_credit",
       "title": "Insufficient credit"
-    },
-    {
-      "code": "billing.launch_window_not_found",
-      "status": 404,
-      "type": "https://larynth.com/problems/billing.launch_window_not_found",
-      "title": "Workspace has no launch window"
     },
     {
       "code": "billing.payment_method_in_use",
