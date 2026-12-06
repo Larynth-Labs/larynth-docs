@@ -14,7 +14,7 @@ pip install larynth
 ```
 
 <Note>
-  The SDK is at version 0.1, a beta: it may change between 0.x releases. The source is public at [github.com/Larynth-Labs/larynth-python](https://github.com/Larynth-Labs/larynth-python). Report problems there.
+  The SDK is a beta: it may change between 0.x releases. The next release regenerates the client and adds typed audio downloads. The source is public at [github.com/Larynth-Labs/larynth-python](https://github.com/Larynth-Labs/larynth-python). Report problems there.
 </Note>
 
 ## Configure
@@ -44,6 +44,19 @@ Each module has four functions:
 | `asyncio_detailed` | Async version of `sync_detailed`. |
 
 Use the client as a context manager so connections are closed.
+
+## Example: check your key
+
+`get_me` returns the workspace and permissions behind the key.
+
+```python
+from larynth.generated.api.auth import get_me
+
+with client:
+    me = get_me.sync(client=client)
+
+print(me.tenant_name, me.permissions)
+```
 
 ## Example: list assistants
 
@@ -96,6 +109,24 @@ with client:
 print(analysis.summary)
 print(analysis.data.to_dict())
 ```
+
+## Example: download a recording
+
+Audio endpoints are wrapped by `larynth` itself and return an `Audio` with `content`, `content_type`, `status_code` and `content_range`. Each has an `_async` variant.
+
+```python
+from larynth import get_call_recording_audio
+
+with client:
+    audio = get_call_recording_audio("call_01J9ZK3Q8M2V7X4N6P5R1T0WYB", client=client)
+
+with open("call.wav", "wb") as f:
+    f.write(audio.content)
+
+print(audio.content_type, audio.status_code)
+```
+
+Import `get_greeting_audio` and `get_recording_audio` from `larynth` too, not from the generated modules.
 
 ## Example: create a webhook endpoint
 

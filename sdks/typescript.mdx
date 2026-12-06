@@ -14,7 +14,7 @@ npm install @larynth/sdk
 ```
 
 <Note>
-  The SDK is at version 0.1, a beta: it may change between 0.x releases. The source is public at [github.com/Larynth-Labs/larynth-node](https://github.com/Larynth-Labs/larynth-node). Report problems there.
+  The SDK is a beta: it may change between 0.x releases. The next release regenerates the client. It adds `getMe` and other operations, and `listCatalogVoices` now pages with `cursor`. The source is public at [github.com/Larynth-Labs/larynth-node](https://github.com/Larynth-Labs/larynth-node). Report problems there.
 </Note>
 
 ## Configure
@@ -33,6 +33,18 @@ configure({
 Each endpoint is a function named after its operation, such as `listAssistants`, `createCall` or `getCallAnalysis`. The names match the `operationId` shown on every endpoint page.
 
 Functions take one options object with `body`, `path`, `query` and `headers` as the endpoint needs. By default they return `{ data, error, response }`. Pass `throwOnError: true` to get `data` directly and throw on a failed request.
+
+## Example: check your key
+
+`getMe` returns the workspace and permissions behind the key.
+
+```ts
+import { getMe } from "@larynth/sdk";
+
+const { data: me } = await getMe({ throwOnError: true });
+
+console.log(me.tenant_name, me.permissions);
+```
 
 ## Example: list assistants
 
