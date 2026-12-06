@@ -19,7 +19,7 @@ Every outbound call, from a campaign or from `POST /v1/calls`, goes through thes
 | Consent on file | The contact needs a consent record: how and when they opted in, and what they agreed to. No record, no call. |
 | Do-Not-Call scrub | The number is checked against your Do-Not-Call list and the Larynth opt-out list. |
 | Calling hours | Calls run 8 am to 9 pm in the contact's local time. State rules can narrow this. Outside the window the call waits. |
-| Sundays and holidays | No calls on Sundays or state holidays. Informational calls the contact asked for are the exception. |
+| Sundays and holidays | No calls on Sundays or holidays where state rules ban them. Informational calls the contact asked for are the exception. |
 | Frequency | At most 3 calls per contact in 24 hours. Marketing is 1 a day. |
 | Auto-pause | A campaign pauses when opt-outs or complaints pass a threshold. |
 | AI disclosure | The agent says it is an AI assistant at the start of the call and names the business it calls for. |

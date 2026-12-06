@@ -42,7 +42,7 @@ Transcripts are kept for 1 year by default. You can shorten that. See [Recording
 
 ## Recordings
 
-Recording is on by default and can be turned off per agent. Callers hear a recording notice on every call.
+Recording is on by default and can be turned off per agent. Callers hear a recording notice, or a transcription notice when recording is off.
 
 - `GET /v1/calls/{call_id}/recordings` lists the recordings of a call, with `state` and `retention_until`.
 - `GET /v1/recordings/{id}/audio` streams the audio as WAV. Each access is logged.
@@ -62,4 +62,4 @@ You don't need to poll. Use [webhooks](/webhooks/overview):
 
 ## What is billed
 
-Calls are billed per started minute. The record shows `billable_ms` and `price_micro`. Spam calls Larynth flags and calls under 10 seconds are free. See [Billing](/concepts/billing).
+Calls are billed per started minute. The record shows `billable_ms` and `price_micro`. Spam calls Larynth flags and inbound and test calls under 10 seconds are free. See [Billing](/concepts/billing).

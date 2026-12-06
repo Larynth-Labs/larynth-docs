@@ -11,13 +11,15 @@ keywords: ["billing", "price", "per minute", "credit", "top up", "free calls"]
 | - | - |
 | Calls | $0.10 per minute, all-in, with the phone line included |
 | Phone number | $2 per month |
+| Toll-free number | $2 per month, plus $0.02 per minute |
 
 Calls are billed per started minute. A call of 61 seconds is billed as two minutes. The price is the same for inbound, outbound and browser calls, and for both agent modes.
 
 ## What is free
 
 - Spam calls that Larynth flags.
-- Calls that last under 10 seconds.
+- Inbound and test calls under 10 seconds.
+- Practice calls: 100 free a month, then $0.01 each.
 - Calls to the opt-out line of a marketing campaign.
 - $5 of free credit for new accounts, for browser and inbound test calls.
 
@@ -26,7 +28,7 @@ Calls are billed per started minute. A call of 61 seconds is billed as two minut
 | Call or charge | What you pay |
 | - | - |
 | A call your agent answers or makes | $0.10 per started minute |
-| A call under 10 seconds | Nothing |
+| An inbound or test call under 10 seconds | Nothing |
 | A call Larynth flags as likely spam | Nothing |
 | A call from a caller you blocked | Nothing. The call is turned away. |
 | A call while your agent is paused, sent to your transfer line | Nothing |
@@ -37,7 +39,7 @@ Calls are billed per started minute. A call of 61 seconds is billed as two minut
 
 Spam calls are still answered.
 They are just not billed.
-The 10-second rule counts for every call, test calls included.
+Inbound and test calls under 10 seconds are free.
 
 <Tip>
 To block a caller, open the call and choose **Block this caller** from the more actions menu.
@@ -86,10 +88,6 @@ Larynth alerts you as you near each limit, at 80% and 100% by default.
 Limits reset at midnight in your workspace's time zone.
 Owners and Admins can change limits.
 
-### Launch price
-
-If a launch price applies to your workspace, the billing page shows it and the date it ends.
-
 ## Prepaid credit
 
 You add credit to your account and calls draw it down.
@@ -125,7 +123,7 @@ You add credit in the dashboard, on the billing page. Each top-up is a one-time 
 | `GET /v1/billing/ledger` | Every charge and top-up, newest first. |
 | `GET /v1/billing/payments` | Your payments, with tax, card and a receipt link. |
 | `GET /v1/billing/rates` | The rates in force. |
-| `GET /v1/billing/rate-card` | Your prices, the free rules and any launch price on your workspace. |
+| `GET /v1/billing/rate-card` | Your prices and the free rules. |
 
 Amounts in the API are in micro-USD: 1,000,000 equals $1. A call's final price is `price_micro`, and the minutes billed are in `billable_ms`.
 
@@ -135,4 +133,4 @@ Prepaid credit is non-refundable, except where the law requires it. Ask [support
 
 ## Availability
 
-Billing is in US dollars. Larynth phone numbers are US and Canadian, local or toll-free, at the same monthly price.
+Billing is in US dollars. Larynth phone numbers are US and Canadian, local or toll-free, at the same monthly price. Toll-free numbers add $0.02 per minute.
