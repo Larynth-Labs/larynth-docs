@@ -1,15 +1,17 @@
 ---
 title: "Website voice widget"
-description: "Let visitors talk to a published agent from a button on your site."
+description: "Let visitors talk to a published agent from your site, in a look that fits it."
 sidebarTitle: "Website widget"
-keywords: ["widget", "website", "embed", "voice", "snippet", "csp", "origins"]
+keywords: ["widget", "website", "embed", "voice", "snippet", "csp", "origins", "appearance", "logo", "inline"]
 ---
 
-The widget adds a call button to your website. A visitor taps it, allows the microphone and talks to your published agent in the browser. There is no phone call, so transfers, SMS and keypad entry are not available.
+The widget adds a voice call to your website. A visitor taps it, allows the microphone and talks to your published agent in the browser. There is no phone call, so transfers, SMS and keypad entry are not available.
+
+You choose how it looks in the dashboard. Existing embeds keep working without changes.
 
 ## Add it to your site
 
-Open **Website widget** in the dashboard, pick a published agent, add your site and turn the widget on. Then paste the code before the closing `</body>` tag on every page that should show the button:
+Open **Website widget** in the dashboard, pick a published agent, add your site and turn the widget on. Then paste the code before the closing `</body>` tag on every page that should show the widget:
 
 ```html
 <script src="https://widget.larynth.com/v1.js" data-key="lxpk_..." async></script>
@@ -19,6 +21,162 @@ The key is safe to show in page source. It works only on the sites you allow. If
 
 The script is cached for 5 minutes, so fixes reach your site soon after we release them. Embeds that use `https://app.larynth.com/widget/v1.js` keep working. New installs should use the address above.
 
+| Attribute | Does |
+| - | - |
+| `data-key` | Your widget key. Required. |
+| `data-agent` | The slug of the agent to call. It must be on your allowed agents. |
+| `data-launcher="none"` | Hides the launcher so your own button can start the call. |
+| `data-challenge` | Sets how the human check is shown. |
+| `data-mount` | A selector for the element that holds the inline card. |
+
+Looks are set in the dashboard, not in these attributes.
+
+## Choose a style
+
+| Style | What visitors see |
+| - | - |
+| Orb | A round button in a corner of the page. It opens a card above it. |
+| Call bar | A slim bar with a call button and a live level. |
+| Inline card | A card that sits inside your page, where you place it. |
+
+Orb and Call bar sit on the left, centre or right of the page. You set the side and the distance from the edges. The Inline card ignores the position.
+
+Choose **Compact** or **Expanded** for the launcher. Expanded adds a second line of text. On small screens the card opens as a sheet from the bottom. You can turn that off. You can also open the card by itself when the page loads.
+
+### Inline card
+
+Add the same script tag, then place a target where the card should appear:
+
+```html
+<div data-larynth-inline></div>
+<script src="https://widget.larynth.com/v1.js" data-key="lxpk_..." async></script>
+```
+
+To use your own element, point `data-mount` at it with a selector:
+
+```html
+<div id="talk"></div>
+<script src="https://widget.larynth.com/v1.js" data-key="lxpk_..." data-mount="#talk" async></script>
+```
+
+If the target is not found, nothing is shown.
+
+## Colours, corners and font
+
+Pick a preset, then change what you need.
+
+| Preset | Look |
+| - | - |
+| Default | Light surface, dark accent, round corners. |
+| Night | Dark surface, light accent, round corners. |
+| Flat | Light surface, small corners, no shadows or glow. |
+| Match site | Follows the light or dark mode of your page. |
+
+You can set a custom accent colour, a custom surface colour and the corners (none, small, medium or large). **Reset to preset** clears your changes. Match site does not allow a surface colour, because one surface cannot suit both a light and a dark page.
+
+The font is either your site's font or the system font. The dashboard checks the contrast of your accent colour and warns you when it is low.
+
+## Logo
+
+Upload a logo to replace the orb in the launcher, the header and the call bar. Rules:
+
+- PNG, JPEG, WebP or SVG.
+- Up to 2 MB.
+- At least 96 by 96 px. SVG can be any size.
+
+The dashboard converts it in your browser to a 256 px PNG. It is shown as a circle. SVG files are never run on your page. You do not need to change your content security policy. If the logo cannot load, the orb is shown. **Remove** puts the orb back.
+
+## Texts
+
+Every text in the widget is editable. Leave a text empty to use the default. Texts are plain text. Longer texts are cut at the limit shown.
+
+Some texts take a placeholder. `{agent}` is the agent name, or the role when no name is set. `{minutes}` is the longest call in minutes.
+
+| Key | Default | Max | Shown in |
+| - | - | - | - |
+| `launcher` | Talk to us | 32 | launcher label (orb chip, bar pill, inline strip) |
+| `sublabel` | Ask us anything by voice | 40 | launcher second line (shown when `size: expanded`) |
+| `header` | Your business name | 40 | panel header title |
+| `agent_name` | Empty | 32 | header "Ava, AI agent", `{agent}` |
+| `role` | AI agent | 24 | header suffix, `{agent}` fallback |
+| `title` | Hi, how can we help? | 40 | open/idle title |
+| `greeting` | Ask a question by voice. We answer right away. | 90 | open/idle text |
+| `disclosure_ai` | AI agent | 40 | disclosure line, part 1 |
+| `disclosure_recorded` | This call is recorded | 60 | disclosure line, part 2 when the agent records |
+| `disclosure_transcribed` | This call is transcribed | 60 | disclosure line, part 2 when recording is off |
+| `privacy` | Privacy | 24 | disclosure line, part 3 (link) |
+| `start` | Start call | 24 | start button |
+| `ready` | Ready to talk | 32 | bar idle subtitle |
+| `tick` | Tick the box to start the call | 60 | human-check state |
+| `waiting` | Waiting for the check | 40 | bar during human check |
+| `mic_prompt` | Allow the microphone | 40 | while the browser asks for the mic |
+| `connecting` | Connecting | 32 | connecting |
+| `speaking` | `{agent}` is speaking | 40 | live status |
+| `listening` | Listening | 32 | live status |
+| `thinking` | Thinking | 32 | live status |
+| `paused` | Call paused | 32 | tab hidden during a call |
+| `mute` | Mute microphone | 32 | mic button label (aria) |
+| `type_hint` | Type instead | 32 | typing button and input placeholder |
+| `send` | Send | 16 | send button label (aria) |
+| `end` | End call | 24 | end button |
+| `ended` | Call ended | 40 | caller hung up |
+| `ended_agent` | `{agent}` ended the call | 40 | agent ended |
+| `ended_limit` | Time limit reached | 40 | limit |
+| `ended_dropped` | Call dropped | 40 | dropped after connect |
+| `ended_sub` | Thanks for calling. Call again any time. | 90 | ended text |
+| `ended_limit_sub` | Calls last up to `{minutes}` minutes. | 90 | limit text |
+| `ended_dropped_sub` | The connection was lost. | 90 | dropped text |
+| `again` | Call again | 24 | ended button |
+| `close` | Close | 24 | close |
+| `cancel` | Cancel | 24 | cancel during check/connect |
+| `try_again` | Try again | 24 | retryable errors |
+| `mic_title` | Microphone blocked | 40 | error |
+| `error_mic` | Allow the microphone to talk to us. | 90 | error |
+| `error_mic_help` | Click the lock icon in the address bar, then allow Microphone. | 120 | error help box |
+| `net_title` | Can't connect | 40 | error (network, timeout, early drop, failed) |
+| `error_net` | Check your connection and try again. | 90 | error |
+| `busy_title` | Line busy | 40 | error (caps, limits, balance, agent unavailable) |
+| `error_busy` | Everyone is busy. Please try later. | 90 | error, Close only |
+| `check_title` | Check failed | 40 | human check failed |
+| `error_check` | We could not check your browser. Try again. | 90 | error |
+| `unavailable_title` | Calls unavailable | 40 | origin not allowed, not set up, unsupported browser |
+| `error_unavailable` | Calls are not available on this site. | 90 | error, Close only |
+| `error_unsupported` | Your browser cannot make calls here. | 90 | error, Close only |
+| `dialog` | Voice call | 32 | dialog accessible name |
+
+## Disclosure line
+
+Every style shows one line on the card before the microphone is requested:
+
+```text
+AI agent by Larynth · This call is recorded · Privacy
+```
+
+- The line is always shown. You can edit its words but not remove it.
+- The second part says the call is recorded when your agent records, and transcribed when it does not.
+- **Privacy** is a link. It appears when you add a privacy page address (`https://`, up to 300 characters).
+- **by Larynth** links to our site. You can switch it off in the settings. It appears nowhere else.
+
+By default, the visitor also hears the opening line that says the agent is an AI.
+
+## Draft and Publish
+
+Appearance changes save to a draft. The draft is shown only in the dashboard. Visitors see your last published look.
+
+1. Change the settings. The dashboard saves the draft as you go.
+2. Check the live preview.
+3. Select **Publish**.
+
+The page shows how many changes are unpublished. **Discard** returns the draft to what is published. If someone else changed the draft while you worked, Publish stops and asks you to reload.
+
+A published look is live on your site within 5 minutes.
+
+Access settings are not part of the draft. Turning the widget on or off, the agent, allowed sites, limits and the key save at once.
+
+## Live preview
+
+The preview shows your draft as you edit. Switch between closed, open, live, ended and error to check each state. It does not place a call.
+
 ## Pin a version
 
 To lock your site to one exact file, use a pinned address and a Subresource Integrity hash:
@@ -27,7 +185,69 @@ To lock your site to one exact file, use a pinned address and a Subresource Inte
 <script src="https://widget.larynth.com/v1/<hash>.js" integrity="sha384-..." crossorigin="anonymous" data-key="lxpk_..." async></script>
 ```
 
-Find the current file name and its `sha384` hash in `https://widget.larynth.com/manifest.json`. A pinned file never changes. You must update the address yourself to get new releases.
+Find the current file name and its `sha384` hash in `https://widget.larynth.com/manifest.json`. A pinned file never changes. It keeps your button label, colour, side and privacy link, with the look it shipped with. You must update the address yourself to get new releases.
+
+## Use your own button
+
+Set `data-launcher="none"` to hide the launcher. Then start the call from your own button with `window.Larynth`.
+
+```html
+<button id="call">Call us</button>
+<script src="https://widget.larynth.com/v1.js" data-key="lxpk_..." data-launcher="none" async></script>
+<script>
+  document.getElementById('call').addEventListener('click', () => {
+    window.Larynth.start();
+  });
+</script>
+```
+
+`window.Larynth` exists as soon as the script runs, so calls from click handlers keep the browser's user gesture. Call `start` from a click.
+
+| Method | Does |
+| - | - |
+| `Larynth.open()` | Opens the card. |
+| `Larynth.close()` | Closes the card. |
+| `Larynth.toggle()` | Opens or closes the card. |
+| `Larynth.start(opts?)` | Starts a call and returns a promise. `opts.agent` is an agent slug from your allowed agents. |
+| `Larynth.end()` | Ends or cancels the call. |
+| `Larynth.state()` | Returns `idle`, `checking`, `mic`, `connecting`, `live`, `ended` or `error`. |
+| `Larynth.on(event, fn)` | Listens for an event and returns a function that stops listening. |
+| `Larynth.off(event, fn)` | Stops listening. |
+| `Larynth.ready` | A promise. It resolves when the widget is shown. It rejects if the widget is not available on this site. |
+| `Larynth.version` | The build hash of the loaded file. |
+
+Typing is not available yet.
+
+```js
+const stop = Larynth.on('call-ended', ({ reason, duration_s }) => {
+  console.log(reason, duration_s);
+});
+```
+
+## Page events
+
+The widget sends events on `window` as `larynth:<name>`. You can also listen with `Larynth.on('<name>', fn)`. They carry no personal data.
+
+| Event | When | Detail |
+| - | - | - |
+| `ready` | The widget is loaded and shown | none |
+| `widget-open` | The card opens | none |
+| `widget-close` | The card closes | none |
+| `state` | The call state changes | `state` |
+| `agent-state` | The agent changes state | `state`: `listening`, `thinking` or `speaking` |
+| `turn` | A turn of the call | `id`, `role`, `text`, `final`, `replyMs`, `cut` |
+| `call-started` | The call connects | none |
+| `call-ended` | The call ends | `reason`, `duration_s` |
+| `error` | The call could not start | `code` |
+| `challenge` | The human check needs the visitor | none |
+
+```js
+window.addEventListener('larynth:call-ended', (event) => {
+  console.log(event.detail.reason, event.detail.duration_s);
+});
+```
+
+`reason` is one of `hangup`, `limit`, `dropped`, `muted` or `paused`. `replyMs` and `cut` are optional.
 
 ## Allowed sites
 
@@ -46,29 +266,6 @@ Widget calls never use your last phone line. Calls at once is capped at your pla
 
 Widget calls are billed per minute under **Website calls**, from your paid balance. Free credit does not cover them. A visitor must pass a human check before each call.
 
-## Recording notice
-
-If your agent records calls, the widget shows a recording notice before the browser asks for the microphone. Add your privacy page in the widget settings to link it from the notice. By default, the visitor also hears the opening line that says the agent is an AI.
-
-## Page events
-
-The widget sends events on `window`. They carry no personal data.
-
-| Event | When | Detail |
-| - | - | - |
-| `larynth:widget-open` | The panel opens | none |
-| `larynth:call-started` | The call connects | none |
-| `larynth:call-ended` | The call ends | `reason`, `duration_s` |
-| `larynth:error` | The call could not start | `code` |
-
-```js
-window.addEventListener('larynth:call-ended', (event) => {
-  console.log(event.detail.reason, event.detail.duration_s);
-});
-```
-
-`reason` is one of `hangup`, `limit`, `dropped`, `muted` or `paused`.
-
 ## Content security policy
 
 If your site sets a content security policy, allow the widget's origin:
@@ -77,11 +274,16 @@ If your site sets a content security policy, allow the widget's origin:
 script-src https://widget.larynth.com; frame-src https://widget.larynth.com; connect-src https://api-us.larynth.com
 ```
 
+The logo and the new styles need no extra rule.
+
 ## Troubleshooting
 
 | Problem | What to do |
 | - | - |
-| No button appears | Check that the widget is on, the agent is published and the page's exact address is in your allowed sites. |
+| No widget appears | Check that the widget is on, the agent is published and the page's exact address is in your allowed sites. |
+| The inline card does not appear | Check that the page has an element with `data-larynth-inline`, or that `data-mount` matches an element that exists when the script runs. |
+| My change is not live | Select **Publish**. Then wait up to 5 minutes for the cache. |
+| Match site looks wrong | It follows your page's light or dark mode. Pick Default or Night to fix it. |
 | The browser blocks the microphone | The page must use `https://`, and the visitor must allow the microphone for your site. |
 | The call fails on a site with a strict policy | Add the policy lines above. Ad blockers can also block the widget. |
 | On iPhone the call ends when the screen locks | Safari pauses background tabs. The widget shows **Call paused** and ends the call after 30 seconds. |
