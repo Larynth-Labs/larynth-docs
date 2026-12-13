@@ -37475,12 +37475,6 @@
       "title": "Assistant is archived"
     },
     {
-      "code": "assistant.attestation_required",
-      "status": 422,
-      "type": "https://larynth.com/problems/assistant.attestation_required",
-      "title": "An owner attestation is needed to switch the AI disclosure off"
-    },
-    {
       "code": "assistant.busy",
       "status": 409,
       "type": "https://larynth.com/problems/assistant.busy",
@@ -37983,12 +37977,6 @@
       "status": 422,
       "type": "https://larynth.com/problems/calls.sort_window",
       "title": "Sorting by duration or price needs a window of 90 days or less"
-    },
-    {
-      "code": "campaign.attestation_required",
-      "status": 422,
-      "type": "https://larynth.com/problems/campaign.attestation_required",
-      "title": "Launch attestation is required"
     },
     {
       "code": "campaign.audience_empty",
