@@ -42,7 +42,7 @@ Transcripts are kept for 1 year by default. You can shorten that. See [Recording
 
 ## Recordings
 
-Recording is on by default and can be turned off per agent. Callers hear a recording notice, or a transcription notice when recording is off.
+Recording is on by default and can be turned off per agent. By default, the opening line tells callers the call is recorded, or transcribed when recording is off.
 
 - `GET /v1/calls/{call_id}/recordings` lists the recordings of a call, with `state` and `retention_until`.
 - `GET /v1/recordings/{id}/audio` streams the audio as WAV. Each access is logged.

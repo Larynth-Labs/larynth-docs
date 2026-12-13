@@ -1,14 +1,14 @@
 ---
 title: "Outbound with consent"
-description: "Record consent, import contacts and run a campaign through the compliance checks."
+description: "Record consent, import contacts and run a campaign with the built-in calling tools."
 sidebarTitle: "Outbound with consent"
 keywords: ["consent", "campaign", "import contacts", "opt out", "outbound"]
 ---
 
-Outbound calling is gated. Your account needs a verified business and paid credit. Every call also passes the checks in [Compliance](/concepts/compliance). For the full list of gates and preflight, see [Outbound and campaigns](/guides/outbound-and-campaigns).
+Outbound calling needs a verified business and paid credit. The built-in calling tools in [Compliance](/concepts/compliance) are on by default. For the full list of gates and preflight, see [Outbound and campaigns](/guides/outbound-and-campaigns).
 
 <Warning>
-  Only call people who gave the consent your calls need. Larynth enforces its checks, but you are the caller and the legal responsibility stays with you.
+  Only call people who gave the consent your calls need. Larynth provides calling tools and they are on by default, but you are the caller and you are responsible for following the laws that apply to your calls.
 </Warning>
 
 All examples use fictional 555 numbers.
@@ -61,7 +61,7 @@ All examples use fictional 555 numbers.
       }'
     ```
 
-    Days run from 0 for Sunday to 6 for Saturday. Minutes count from midnight, so 600 is 10:00 and 1020 is 17:00. Your windows can only narrow the legal calling hours, not widen them.
+    Days run from 0 for Sunday to 6 for Saturday. Minutes count from midnight, so 600 is 10:00 and 1020 is 17:00. The default calling hours follow local rules. You are responsible for the hours you set.
   </Step>
 
   <Step title="Enrol contacts">
@@ -77,7 +77,7 @@ All examples use fictional 555 numbers.
       -H "Idempotency-Key: $(uuidgen)"
     ```
 
-    Each contact is checked before it dials. A contact that fails a check is skipped or held until the check can pass, for example until the calling window opens. Pause with `POST /v1/campaigns/{id}/pause`; active calls continue. Resume with `.../resume`.
+    Each contact is checked before it dials, using the checks that are on. A contact that fails a check is skipped or held until the check can pass, for example until the calling window opens. Pause with `POST /v1/campaigns/{id}/pause`; active calls continue. Resume with `.../resume`.
   </Step>
 
   <Step title="Watch results">

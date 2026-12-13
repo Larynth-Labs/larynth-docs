@@ -94,7 +94,7 @@ There are no tools for API keys, webhooks, top-ups, bundles or team members. Tho
 
 ## Placing calls
 
-`create_call` needs the `calls:write` scope. It goes through every check an API call goes through: compliance rules, calling windows, caller ID, consent, your balance and your spend limits. A call that fails a check is not placed, and the tool returns the reason.
+`create_call` needs the `calls:write` scope. It goes through every check an API call goes through: the calling checks that are on, caller ID, your balance and your spend limits. A call that fails a check is not placed, and the tool returns the reason.
 
 Use only numbers you have the right to call. See [outbound calls with consent](/guides/outbound-with-consent).
 

@@ -1,6 +1,6 @@
 ---
 title: "Outbound and campaigns"
-description: "How outbound calling opens, the checks every call passes, and how to run a campaign."
+description: "How outbound calling opens, the calling tools built in, and how to run a campaign."
 sidebarTitle: "Outbound and campaigns"
 keywords: ["campaign", "outbound", "dialing", "contacts", "schedule"]
 ---
@@ -8,7 +8,7 @@ keywords: ["campaign", "outbound", "dialing", "contacts", "schedule"]
 Outbound means your agent places the call. You can place one call with `POST /v1/calls`, or run a campaign that calls a list of contacts inside the hours you set.
 
 <Warning>
-  Only call people who gave the consent your calls need. Larynth enforces its checks, but you are the caller and the legal responsibility stays with you.
+  Only call people who gave the consent your calls need. Larynth provides calling tools and they are on by default, but you are the caller and you are responsible for following the laws that apply to your calls.
 </Warning>
 
 ## Before you can call
@@ -45,7 +45,7 @@ Larynth is not for HIPAA covered entities, such as clinics, dentists and therapi
 
 Check a campaign before you launch it. `POST /v1/campaigns/preflight` checks an unsaved draft, and `GET /v1/campaigns/{id}/preflight` checks a saved campaign. Nothing is written. The result has `can_launch` and a list of checks. Each check has a state of `ok`, `warn`, `stop` or `info`, and often a link to fix it.
 
-Preflight is a forecast. Every dial is checked again when it happens.
+Preflight is a forecast. Checks that are on are run again when each dial happens.
 
 The checks cover the gates above and these:
 
@@ -89,7 +89,9 @@ The checks cover the gates above and these:
   </Step>
 </Steps>
 
-## Safeguards on every call
+## Default safeguards
+
+These are the defaults for sales calls. You can adjust them for your business.
 
 - Calls go out between 8 am and 9 pm in the contact's local time.
 - State rules can narrow those hours. California is 9 am to 9 pm. Indiana is 9 am to 8 pm. Minnesota is 9 am to 9 pm. North Dakota is 8 am to 9 pm.
@@ -97,6 +99,7 @@ The checks cover the gates above and these:
 - At most 3 calls per contact in 24 hours.
 - At most 1 call a day per contact for marketing.
 - A campaign pauses on its own when opt-outs or complaints pass a threshold.
+- Larynth always honours a request to stop calling.
 
 ## Consent proof
 
@@ -126,4 +129,4 @@ An opt-out is recorded straight away, the number joins your Do-Not-Call list, an
 
 Outbound limits depend on your verification level. See the table in [Go live and verification](/help/go-live-and-verification#limits-by-level).
 
-Outbound calls to emergency numbers are blocked.
+Larynth never connects outbound calls to emergency numbers.

@@ -72,7 +72,7 @@ for assistant in page.data:
 
 ## Example: place a call
 
-`create_call` needs an idempotency key so a retry cannot place the call twice. See [idempotency](/api-reference/idempotency). Use only numbers you have the right to call. Outbound calls go through the same compliance checks as a campaign.
+`create_call` needs an idempotency key so a retry cannot place the call twice. See [idempotency](/api-reference/idempotency). Use only numbers you have the right to call. By default, outbound calls go through the same calling checks as a campaign.
 
 ```python
 import uuid

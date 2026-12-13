@@ -1,17 +1,17 @@
 ---
 title: "Compliance"
-description: "The checks Larynth runs on outbound calls, and what stays your responsibility."
+description: "The calling tools built into Larynth, what Larynth always does, and what stays your responsibility."
 sidebarTitle: "Compliance"
 keywords: ["compliance", "consent", "do not call", "opt out", "tcpa"]
 ---
 
 <Warning>
-  Larynth's checks help you follow calling rules. They do not make a call lawful on their own, and Larynth does not promise compliance. You are the caller. Your legal responsibility stays with you. Ask your own lawyer about your situation.
+  Larynth gives you tools that help you follow calling rules. They do not make a call lawful on their own. You are the caller and you are responsible for following the laws that apply to your calls. Ask your own lawyer about your situation.
 </Warning>
 
-## Checks before an outbound call
+## Calling tools built in
 
-Every outbound call, from a campaign or from `POST /v1/calls`, goes through these gates before it dials:
+Calling hours, do-not-call screening and consent tools are built in and on from day one for sales calls. You can adjust them for your business. By default, a call from a campaign or from `POST /v1/calls` goes through these checks before it dials:
 
 | Check | What it does |
 | - | - |
@@ -22,14 +22,18 @@ Every outbound call, from a campaign or from `POST /v1/calls`, goes through thes
 | Sundays and holidays | No calls on Sundays or holidays where state rules ban them. Informational calls the contact asked for are the exception. |
 | Frequency | At most 3 calls per contact in 24 hours. Marketing is 1 a day. |
 | Auto-pause | A campaign pauses when opt-outs or complaints pass a threshold. |
-| AI disclosure | The agent says it is an AI assistant at the start of the call and names the business it calls for. |
-| Recording notice | Callers hear a recording notice. |
+| Opening line | The call opens with one short line saying the agent is an AI assistant and that the call is recorded. You write the line in your own words. |
 
-Outbound calls to emergency numbers (911) are blocked.
+## What Larynth always does
+
+- Every call opens with the short AI and recording line.
+- Larynth honours a request to stop calling and keeps its own opt-out list.
+- Larynth never connects calls to emergency numbers (911).
+- Larynth does not use your recordings or transcripts for its own purposes unless you opt in separately.
 
 ## When a call is refused
 
-A refused call returns an error with a stable `code` that names the rule, for example `dial.window.closed`. When the refusal is about calling hours, the error includes `retry_at`, the next moment the call may be allowed.
+A call that a check refuses returns an error with a stable `code` that names the rule, for example `dial.window.closed`. When the refusal is about calling hours, the error includes `retry_at`, the next moment the call may be allowed.
 
 `GET /v1/compliance/decisions` lists every pre-dial decision, with the rule, the result and the time. Use it to see why a contact was not dialed.
 
@@ -42,7 +46,7 @@ Record consent with `POST /v1/compliance/consents`. A record needs:
 - evidence: an `evidence_ref` or `evidence_text`
 - a scope: the whole account, or one campaign
 
-Consent records are kept and cannot be deleted by you.
+Consent records are kept as evidence.
 
 You must provide the consent proof behind a record within 5 business days of a request. For a complaint or traceback it is 2 business days.
 
@@ -61,10 +65,12 @@ Larynth is not for HIPAA covered entities, such as clinics, dentists and therapi
 
 ## What stays with you
 
-- You follow the laws that apply to your calls.
+You are responsible for your calls, whichever tools you use and however you set them.
+
+- You follow the laws that apply to your calls, including calling hours, consent, do-not-call, AI disclosure and recording laws.
 - You bring your own Do-Not-Call registrations for outbound campaigns.
 - You only call people who gave the consent your calls need.
-- You tell your own staff that calls are recorded.
+- You choose your opening line and your settings, and you tell your own staff that calls are recorded.
 - You review the terms and the acceptable use policy for your situation.
 
 See [Outbound with consent](/guides/outbound-with-consent) for the working steps.
