@@ -29,7 +29,7 @@ A call moves through `queued`, `dialing` and `ringing` to `in_progress`, and end
 
 ## Placing a call
 
-`POST /v1/calls` places one outbound call. By default it goes through the same calling checks as a campaign, so it can be refused. You set a `purpose` of `informational` or `telemarketing`, and `from_e164` must be an active number on your account. See [Compliance](/concepts/compliance).
+`POST /v1/calls` places one outbound call. It goes through your workspace calling rules, so it can be refused. You set a `purpose` of `informational` or `telemarketing`, and `from_e164` must be an active number on your account. See [Calling rules](/concepts/calling-rules).
 
 ## Ending a call
 

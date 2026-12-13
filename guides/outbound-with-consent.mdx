@@ -5,11 +5,9 @@ sidebarTitle: "Outbound with consent"
 keywords: ["consent", "campaign", "import contacts", "opt out", "outbound"]
 ---
 
-Outbound calling needs a verified business and paid credit. The built-in calling tools in [Compliance](/concepts/compliance) are on by default. For the full list of gates and preflight, see [Outbound and campaigns](/guides/outbound-and-campaigns).
+Outbound calling needs a verified business and paid credit. Your [calling rules](/concepts/calling-rules) decide which checks run. For the full list of gates and preflight, see [Outbound and campaigns](/guides/outbound-and-campaigns).
 
-<Warning>
-  Only call people who gave the consent your calls need. Larynth provides calling tools and they are on by default, but you are the caller and you are responsible for following the laws that apply to your calls.
-</Warning>
+You are the caller and you are responsible for following the laws that apply to your calls.
 
 All examples use fictional 555 numbers.
 
@@ -61,13 +59,13 @@ All examples use fictional 555 numbers.
       }'
     ```
 
-    Days run from 0 for Sunday to 6 for Saturday. Minutes count from midnight, so 600 is 10:00 and 1020 is 17:00. The default calling hours follow local rules. You are responsible for the hours you set.
+    Days run from 0 for Sunday to 6 for Saturday. Minutes count from midnight, so 600 is 10:00 and 1020 is 17:00. Calling hours follow your calling rules. You are responsible for the hours you set.
   </Step>
 
   <Step title="Enrol contacts">
     Add existing contacts with `POST /v1/campaigns/{id}/contacts`.
 
-    To bring in many at once, upload a CSV with an `e164` column to `POST /v1/contacts/imports`. Other columns become contact attributes. The upload needs an attestation of how consent was obtained, and a `consent_kind` and `consent_source`. Pass a `campaign_id` to enrol everyone imported. Check progress with `GET /v1/contacts/imports/{id}`.
+    To bring in many at once, upload a CSV with an `e164` column to `POST /v1/contacts/imports`. Other columns become contact attributes. Add a `consent_kind` and `consent_source` to record consent for everyone in the file. Pass a `campaign_id` to enrol everyone imported. Check progress with `GET /v1/contacts/imports/{id}`.
   </Step>
 
   <Step title="Start the campaign">
@@ -77,7 +75,7 @@ All examples use fictional 555 numbers.
       -H "Idempotency-Key: $(uuidgen)"
     ```
 
-    Each contact is checked before it dials, using the checks that are on. A contact that fails a check is skipped or held until the check can pass, for example until the calling window opens. Pause with `POST /v1/campaigns/{id}/pause`; active calls continue. Resume with `.../resume`.
+    Each contact is checked before it dials, using the rules that are on. A contact that fails a check is skipped or held until the check can pass, for example until the calling window opens. Pause with `POST /v1/campaigns/{id}/pause`; active calls continue. Resume with `.../resume`.
   </Step>
 
   <Step title="Watch results">
@@ -87,9 +85,7 @@ All examples use fictional 555 numbers.
 
 ## Consent proof
 
-Be ready to show where each contact's consent came from. Send the proof within 5 business days of a request.
-
-For a complaint or traceback, send it within 2 business days.
+Keep the proof of where each contact's consent came from.
 
 ## When someone asks to stop
 
@@ -97,7 +93,7 @@ Record it right away with `POST /v1/compliance/revocations`. The number joins yo
 
 ## Do-Not-Call lists
 
-You bring your own Do-Not-Call registrations for outbound campaigns. Larynth also applies its own opt-out list to every account.
+Your internal do-not-call list is always checked first. The national and state registry checks follow your calling rules.
 
 ## Retries
 

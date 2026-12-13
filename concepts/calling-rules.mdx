@@ -1,0 +1,74 @@
+---
+title: "Calling rules"
+description: "Choose which checks run before your agent places a call."
+sidebarTitle: "Calling rules"
+keywords: ["calling rules", "consent", "calling hours", "do not call", "frequency", "campaign"]
+---
+
+Calling rules are the checks that run before an outbound call dials. You set them for your workspace. A campaign can change them.
+
+You are the caller. You choose the rules and you are responsible for following the laws that apply to your calls.
+
+## Two call types
+
+Each call type has its own set of rules.
+
+- **Sales calls** are `telemarketing`. Every rule is on by default.
+- **Informational calls** are `informational`. Every rule is off by default, except text consent.
+
+A call from a campaign uses its campaign's purpose. A call from `POST /v1/calls` uses the workspace rules for its `purpose`.
+
+## The rules
+
+| Rule | Key | What it does |
+| - | - | - |
+| Consent before calling | `consent_record` | Only call people with a consent record. |
+| Calling hours | `calling_hours` | Call from 8:00 to 21:00 their time. |
+| Do-not-call registries | `dnc_registries` | Skip numbers on national and state lists. |
+| Calls per person | `frequency_caps` | Limit how often one person is called. |
+| California opening question | `ca_preamble` | Ask California callers if it is okay to continue. |
+| Opt-out line | `sales_optout_line` | Tell people how to stop sales calls. Sales calls only. |
+| Answering machine message | `machine_message` | Leave your name and a callback number. |
+| Text consent | `sms_consent` | Ask on the call before texting. |
+
+## Daily call limit
+
+`frequency_cap.per_24h` is the most calls to one person in 24 hours. It is a number from 1 to 50. The default is 3. It applies when `frequency_caps` is on.
+
+## Workspace defaults
+
+`GET /v1/calling-rules` returns every rule for both call types. `PUT /v1/calling-rules` changes the ones you send and leaves the rest as they are.
+
+```bash
+curl -X PUT https://api-us.larynth.com/v1/calling-rules \
+  -H "Authorization: Bearer $LARYNTH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"informational": {"calling_hours": true}, "frequency_cap": {"per_24h": 2}}'
+```
+
+Workspace admins can change the defaults in the dashboard under workspace settings.
+
+## Campaign override
+
+A campaign can set `calling_rules` on `POST /v1/campaigns` and `PATCH /v1/campaigns/{id}`. Send only the rules you want to change. A rule that is `null` or left out uses the workspace value.
+
+`GET /v1/campaigns/{id}` returns `calling_rules` with the campaign's own choices and `calling_rules_effective` with the result.
+
+## Always on
+
+These do not have a switch.
+
+- Every call opens with a line that says the agent is an AI and the call may be recorded. You write the line in your own words.
+- The agent never claims to be human.
+- Calls to emergency numbers are blocked.
+- A request to stop is honoured and the number goes on your internal do-not-call list. The list is checked before every call.
+
+## Where you can call
+
+Outbound calls go to the United States only.
+
+## Related
+
+- [Compliance](/concepts/compliance)
+- [Outbound and campaigns](/guides/outbound-and-campaigns)
+- [Outbound with consent](/guides/outbound-with-consent)

@@ -58,4 +58,4 @@ An agent is the instructions, voice and settings behind a phone line. In the API
 
 ## Outbound script check
 
-Agents that place calls get a script check when you publish. `GET /v1/assistants/{id}/versions/{v}/script-check` returns its `status`: `pending`, `passed`, `flagged`, `blocked`, `approved` or `rejected`. A flagged script waits for a review by our team, which takes up to 1 business day. Inbound calls keep working while it waits. Outbound campaigns need a script that is not `blocked` or `flagged`. See [Outbound and campaigns](/guides/outbound-and-campaigns).
+Agents that place calls get a script check when you publish. `GET /v1/assistants/{id}/versions/{v}/script-check` returns its `status`: `pending`, `passed`, `flagged`, `blocked`, `approved` or `rejected`. The check runs at once and blocks only clear abuse. Inbound calls keep working either way. Outbound campaigns need a script that is not `blocked`. See [Outbound and campaigns](/guides/outbound-and-campaigns).

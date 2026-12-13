@@ -131,6 +131,7 @@
             "pages": [
               "guides/outbound-and-campaigns",
               "guides/outbound-with-consent",
+              "concepts/calling-rules",
               "concepts/compliance"
             ]
           }
@@ -418,6 +419,8 @@
               ]
             },
             "pages": [
+              "GET /v1/calling-rules",
+              "PUT /v1/calling-rules",
               "GET /v1/compliance/calling-rules",
               "GET /v1/compliance/consents",
               "POST /v1/compliance/consents",
