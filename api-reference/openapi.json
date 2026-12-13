@@ -37475,12 +37475,6 @@
       "title": "Assistant is archived"
     },
     {
-      "code": "assistant.attestation_required",
-      "status": 422,
-      "type": "https://larynth.com/problems/assistant.attestation_required",
-      "title": "An owner attestation is needed to switch the AI disclosure off"
-    },
-    {
       "code": "assistant.busy",
       "status": 409,
       "type": "https://larynth.com/problems/assistant.busy",
@@ -37983,12 +37977,6 @@
       "status": 422,
       "type": "https://larynth.com/problems/calls.sort_window",
       "title": "Sorting by duration or price needs a window of 90 days or less"
-    },
-    {
-      "code": "campaign.attestation_required",
-      "status": 422,
-      "type": "https://larynth.com/problems/campaign.attestation_required",
-      "title": "Launch attestation is required"
     },
     {
       "code": "campaign.audience_empty",
@@ -38861,10 +38849,22 @@
       "title": "The widget has reached its calls for today"
     },
     {
+      "code": "widget.draft_changed",
+      "status": 409,
+      "type": "https://larynth.com/problems/widget.draft_changed",
+      "title": "The draft changed since you opened it; reload and publish again"
+    },
+    {
       "code": "widget.human_check_failed",
       "status": 403,
       "type": "https://larynth.com/problems/widget.human_check_failed",
       "title": "The human check failed"
+    },
+    {
+      "code": "widget.logo_invalid",
+      "status": 422,
+      "type": "https://larynth.com/problems/widget.logo_invalid",
+      "title": "The logo must be a 256 by 256 PNG of at most 256 KB"
     },
     {
       "code": "widget.origin_not_allowed",
