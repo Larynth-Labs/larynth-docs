@@ -67,8 +67,7 @@ To list only free calls, use the **Billing** filter and choose **Not billed**.
 ### No surprises
 
 - There are no overages. Calls draw from your prepaid balance, and nothing is charged after the fact.
-- There is no auto top-up. Your card is charged only when you top up or buy a pack yourself.
-- Bundles are one-time packs. They never renew.
+- There is no auto top-up. Your card is charged only when you top up yourself.
 - Number fees come from your balance, never from your card.
 
 ### Spending limits
@@ -113,13 +112,12 @@ You add credit in the dashboard, on the billing page. Each top-up is a one-time 
 - There is no auto top-up. Larynth never charges your card on its own.
 - The card you pay with is saved for later top-ups, so repeat top-ups take fewer steps.
 - Larynth emails you when your credit falls to $10 and again at $2, and the dashboard shows a banner. Each warning is sent once until you next add credit.
-- Bundles, when on offer, are one-time packs bought the same way. They do not renew by themselves. Bundle credit pays call-minute charges only.
 
 ## See what you were charged
 
 | Endpoint | Returns |
 | - | - |
-| `GET /v1/billing/balance` | Available funds, free credit, bundle credit, the amount held for calls in progress, and your low-balance threshold. |
+| `GET /v1/billing/balance` | Available funds, free credit, the amount held for calls in progress, and your low-balance threshold. |
 | `GET /v1/billing/ledger` | Every charge and top-up, newest first. |
 | `GET /v1/billing/payments` | Your payments, with tax, card and a receipt link. |
 | `GET /v1/billing/rates` | The rates in force. |

@@ -59,8 +59,6 @@ There are 67 event types. 9 of them are never sent today and are marked **Not se
 | [`billing.top_up.succeeded`](#billing-top-up-succeeded) | A top-up added credit. |
 | [`billing.auto_top_up.failed`](#billing-auto-top-up-failed) | **Not sent.** An auto top-up failed. |
 | [`billing.spend_limit.alert`](#billing-spend-limit-alert) | Spend reached a threshold of your daily cap or monthly budget. |
-| [`billing.bundle.renewed`](#billing-bundle-renewed) | A bundle pack renewed and its payment succeeded. Sent only when bundle packs are on for your workspace. |
-| [`billing.bundle.renewal_failed`](#billing-bundle-renewal-failed) | A bundle pack renewal payment failed. Sent only when bundle packs are on for your workspace. |
 | [`billing.payment.refunded`](#billing-payment-refunded) | A payment was refunded, in full or in part. |
 | [`number.provisioned`](#number-provisioned) | An ordered number is ready to use. |
 | [`number.released`](#number-released) | A released number was returned. |
@@ -94,8 +92,6 @@ There are 67 event types. 9 of them are never sent today and are marked **Not se
 | [`notification.spending_request.created`](#notification-spending-request-created) | A team member asked an admin to approve a spend, such as buying a number or launching a campaign. |
 | [`notification.billing.balance_low`](#notification-billing-balance-low) | Your credit crossed a low-balance level. |
 | [`notification.billing.spend_limit_alert`](#notification-billing-spend-limit-alert) | Spend reached a threshold of a spending limit. |
-| [`notification.billing.bundle_renewed`](#notification-billing-bundle-renewed) | A bundle pack renewed. |
-| [`notification.billing.bundle_renewal_failed`](#notification-billing-bundle-renewal-failed) | A bundle pack renewal failed. |
 | [`notification.billing.payment_refunded`](#notification-billing-payment-refunded) | A payment was refunded. |
 | [`notification.number.rental_failed`](#notification-number-rental-failed) | A number's rent could not be paid. |
 | [`notification.campaign.completed`](#notification-campaign-completed) | **Not sent.** Would report when a campaign finishes. |
@@ -580,55 +576,6 @@ Spend reached a threshold of your daily cap or monthly budget.
 | `cap_micro` | The cap, in micro-USD. |
 | `used_micro` | Spend so far in the period, in micro-USD. |
 | `stop_inbound` | Whether reaching the cap also stops inbound calls. |
-
-### billing.bundle.renewed
-
-A bundle pack renewed and its payment succeeded. Sent only when bundle packs are on for your workspace.
-
-```json
-{
-  "subscription_id": "d3a8f1c6-0b94-4e27-a5d1-6c7e2b9f0a48",
-  "payment_id": "e9d2b7a4-1c85-4f03-b6a8-0d3e7c5f1b92",
-  "bundle_key": "starter",
-  "price_micro": 49000000,
-  "amount_micro": 49000000,
-  "credit_micro": 60000000,
-  "period_start": "2026-11-01T00:00:00Z",
-  "receipt_url": "https://example.com/receipts/rcpt_0123"
-}
-```
-
-| Field | Description |
-| --- | --- |
-| `subscription_id` | The bundle subscription. |
-| `payment_id` | The payment. |
-| `bundle_key` | Which bundle pack. |
-| `price_micro`, `amount_micro` | Amount charged, in micro-USD. |
-| `credit_micro` | Credit added, in micro-USD. |
-| `period_start` | Start of the new period. |
-| `receipt_url` | Link to the receipt. |
-
-### billing.bundle.renewal_failed
-
-A bundle pack renewal payment failed. Sent only when bundle packs are on for your workspace.
-
-```json
-{
-  "subscription_id": "d3a8f1c6-0b94-4e27-a5d1-6c7e2b9f0a48",
-  "bundle_key": "starter",
-  "amount_micro": 49000000,
-  "reason": "card_declined",
-  "retry_at": "2026-11-04T00:00:00Z"
-}
-```
-
-| Field | Description |
-| --- | --- |
-| `subscription_id` | The bundle subscription. |
-| `bundle_key` | Which bundle pack. |
-| `amount_micro` | Amount due, in micro-USD. |
-| `reason` | Why the payment failed. |
-| `retry_at` | Optional. When Larynth tries again. Missing when the bundle ends. |
 
 ### billing.payment.refunded
 
@@ -1369,47 +1316,6 @@ Spend reached a threshold of a spending limit.
 | `threshold_pct` | The threshold that was crossed. |
 | `cap_micro`, `used_micro` | The cap and spend so far, in micro-USD. |
 | `stop_inbound` | Whether the cap also stops inbound calls. |
-
-### notification.billing.bundle_renewed
-
-A bundle pack renewed.
-
-```json
-{
-  "bundle_key": "starter",
-  "amount_micro": 49000000,
-  "credit_micro": 60000000,
-  "period_start": "2026-11-01T00:00:00Z",
-  "payment_id": "e9d2b7a4-1c85-4f03-b6a8-0d3e7c5f1b92"
-}
-```
-
-| Field | Description |
-| --- | --- |
-| `bundle_key` | Which bundle pack. |
-| `amount_micro`, `credit_micro` | Charged and credited, in micro-USD. |
-| `period_start` | Start of the new period. |
-| `payment_id` | The payment. |
-
-### notification.billing.bundle_renewal_failed
-
-A bundle pack renewal failed.
-
-```json
-{
-  "bundle_key": "starter",
-  "amount_micro": 49000000,
-  "retry_at": "2026-11-04T00:00:00Z",
-  "reason": "card_declined"
-}
-```
-
-| Field | Description |
-| --- | --- |
-| `bundle_key` | Which bundle pack. |
-| `amount_micro` | Amount due, in micro-USD. |
-| `retry_at` | Optional. When Larynth tries again. |
-| `reason` | Why it failed. |
 
 ### notification.billing.payment_refunded
 

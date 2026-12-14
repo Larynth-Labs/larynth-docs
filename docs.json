@@ -326,6 +326,7 @@
               "GET /v1/analytics/agents",
               "GET /v1/analytics/latency",
               "GET /v1/analytics/outcomes",
+              "GET /v1/analytics/top-questions",
               "GET /v1/analytics/usage"
             ]
           },
@@ -548,8 +549,6 @@
             "pages": [
               "GET /v1/billing/auto-top-up",
               "GET /v1/billing/balance",
-              "GET /v1/billing/bundle-subscription",
-              "GET /v1/billing/bundles",
               "GET /v1/billing/ledger",
               "GET /v1/billing/payment-methods",
               "GET /v1/billing/payments",
