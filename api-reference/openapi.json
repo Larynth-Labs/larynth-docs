@@ -1668,7 +1668,7 @@
             "type": "object"
           },
           "max_call_seconds": {
-            "default": 1800,
+            "default": 900,
             "format": "int64",
             "maximum": 14400,
             "minimum": 60,
@@ -2161,7 +2161,7 @@
             "type": "object"
           },
           "max_call_seconds": {
-            "default": 1800,
+            "default": 900,
             "format": "int64",
             "maximum": 14400,
             "minimum": 60,
@@ -2390,7 +2390,7 @@
             "type": "object"
           },
           "max_call_seconds": {
-            "default": 1800,
+            "default": 900,
             "format": "int64",
             "maximum": 14400,
             "minimum": 60,
@@ -4196,8 +4196,41 @@
             "description": "Fast route to a person on inbound phone calls. Unset is on for agents with a transfer destination, and agents set up from now on add a short line after the greeting that tells callers about it"
           },
           "idle_reminder": {
-            "description": "Ask once whether the caller is still there before the silence hang-up. Unset is on",
+            "description": "Ask whether the caller is still there before the silence hang-up. Unset is on",
             "type": "boolean"
+          },
+          "idle_reminder_after_s": {
+            "description": "Seconds of caller silence before each check-in. Unset is half of silence_end_s. idle_reminder_after_s times idle_reminder_count must be less than silence_end_s",
+            "enum": [
+              5,
+              10,
+              15,
+              20,
+              30
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "idle_reminder_count": {
+            "description": "How many times the agent checks in while the caller stays silent. Unset is 1",
+            "format": "int64",
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "idle_reminder_text": {
+            "description": "What the agent says to check in, 1 to 200 characters after trimming, in the main language. Unset uses the built-in line; extra languages always use their built-in lines",
+            "type": "string"
+          },
+          "interruptions": {
+            "description": "How easily the caller can interrupt the agent while it talks; off lets the agent finish and answers the caller after. Ignored when turn_preset is custom. Unset is normal",
+            "enum": [
+              "easy",
+              "normal",
+              "hard",
+              "off"
+            ],
+            "type": "string"
           },
           "ivr_goal": {
             "description": "What the agent tries to reach in a phone menu, for example billing",
@@ -4207,6 +4240,14 @@
           "ivr_navigation": {
             "description": "Navigate phone menus on outbound calls, with at most 2 minutes in menus and 3 minutes on hold; the call ends as no_resolution with label phone_menu when the menu cannot be passed. Unset is off",
             "type": "boolean"
+          },
+          "listener_words": {
+            "description": "Words the agent keeps talking through, such as uh-huh or yeah; each 1 to 40 characters after trimming, matched without case and de-duplicated. Unset uses default_listener_words from listTurnPresets for the agent language; an empty list turns the list off. Overrides interruption_profile.ignore_words unless turn_preset is custom",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "max_reply": {
             "enum": [
@@ -4766,6 +4807,19 @@
             "description": "As played; truncated on barge-in",
             "type": "string"
           },
+          "backchannels": {
+            "description": "Caller backchannels ignored while the agent spoke",
+            "format": "int64",
+            "type": "integer"
+          },
+          "barge_outcome": {
+            "description": "After a barge-in candidate, whether the caller took the floor or the agent resumed",
+            "enum": [
+              "taken",
+              "resumed"
+            ],
+            "type": "string"
+          },
           "barged_in": {
             "type": "boolean"
           },
@@ -4780,11 +4834,25 @@
           "eot_source": {
             "type": "string"
           },
+          "filler": {
+            "description": "Filler played in this turn",
+            "enum": [
+              "ttft",
+              "dead_air",
+              "tool"
+            ],
+            "type": "string"
+          },
           "from_interim": {
             "description": "Committed on interim STT text",
             "type": "boolean"
           },
           "llm_ttft_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "m2e_answer_ms": {
+            "description": "Speech end to the first non-filler agent audio",
             "format": "double",
             "type": "number"
           },
@@ -4811,6 +4879,11 @@
             "type": "string"
           },
           "stt_final_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "talkover_ms": {
+            "description": "Caller speech overlapping agent playout without a barge-in",
             "format": "double",
             "type": "number"
           },
@@ -7204,6 +7277,13 @@
           },
           "barged_in": {
             "type": "boolean"
+          },
+          "confidence": {
+            "description": "Speech-to-text confidence of a spoken caller line; absent when the provider gave none",
+            "format": "float",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           },
           "end_ms": {
             "format": "int64",
@@ -11539,10 +11619,21 @@
               "$ref": "#/components/schemas/TurnPreset"
             },
             "type": "array"
+          },
+          "default_listener_words": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Platform default listener words by language code; call_handling.listener_words starts from the list of the agent language. Languages without a list have no default",
+            "type": "object"
           }
         },
         "required": [
-          "data"
+          "data",
+          "default_listener_words"
         ],
         "type": "object"
       },
@@ -25099,6 +25190,61 @@
             }
           },
           {
+            "description": "Words said on the call, from the stored transcript; 3 or more characters",
+            "explode": false,
+            "in": "query",
+            "name": "transcript",
+            "schema": {
+              "description": "Words said on the call, from the stored transcript; 3 or more characters",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Talk time in seconds, at least; unanswered calls are left out",
+            "explode": false,
+            "in": "query",
+            "name": "min_duration_s",
+            "schema": {
+              "description": "Talk time in seconds, at least; unanswered calls are left out",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Talk time in seconds, at most; unanswered calls are left out",
+            "explode": false,
+            "in": "query",
+            "name": "max_duration_s",
+            "schema": {
+              "description": "Talk time in seconds, at most; unanswered calls are left out",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settled price in micro-USD, at least",
+            "explode": false,
+            "in": "query",
+            "name": "min_cost",
+            "schema": {
+              "description": "Settled price in micro-USD, at least",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settled price in micro-USD, at most",
+            "explode": false,
+            "in": "query",
+            "name": "max_cost",
+            "schema": {
+              "description": "Settled price in micro-USD, at most",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
             "description": "Only flagged calls",
             "explode": false,
             "in": "query",
@@ -25449,6 +25595,61 @@
             "schema": {
               "description": "Caller name, number digits (3 or more), call id prefix and summary words",
               "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Words said on the call, from the stored transcript; 3 or more characters",
+            "explode": false,
+            "in": "query",
+            "name": "transcript",
+            "schema": {
+              "description": "Words said on the call, from the stored transcript; 3 or more characters",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Talk time in seconds, at least; unanswered calls are left out",
+            "explode": false,
+            "in": "query",
+            "name": "min_duration_s",
+            "schema": {
+              "description": "Talk time in seconds, at least; unanswered calls are left out",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Talk time in seconds, at most; unanswered calls are left out",
+            "explode": false,
+            "in": "query",
+            "name": "max_duration_s",
+            "schema": {
+              "description": "Talk time in seconds, at most; unanswered calls are left out",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settled price in micro-USD, at least",
+            "explode": false,
+            "in": "query",
+            "name": "min_cost",
+            "schema": {
+              "description": "Settled price in micro-USD, at least",
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settled price in micro-USD, at most",
+            "explode": false,
+            "in": "query",
+            "name": "max_cost",
+            "schema": {
+              "description": "Settled price in micro-USD, at most",
+              "pattern": "^[0-9]{1,12}$",
               "type": "string"
             }
           },
