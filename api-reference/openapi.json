@@ -4766,6 +4766,19 @@
             "description": "As played; truncated on barge-in",
             "type": "string"
           },
+          "backchannels": {
+            "description": "Caller backchannels ignored while the agent spoke",
+            "format": "int64",
+            "type": "integer"
+          },
+          "barge_outcome": {
+            "description": "After a barge-in candidate, whether the caller took the floor or the agent resumed",
+            "enum": [
+              "taken",
+              "resumed"
+            ],
+            "type": "string"
+          },
           "barged_in": {
             "type": "boolean"
           },
@@ -4780,11 +4793,25 @@
           "eot_source": {
             "type": "string"
           },
+          "filler": {
+            "description": "Filler played in this turn",
+            "enum": [
+              "ttft",
+              "dead_air",
+              "tool"
+            ],
+            "type": "string"
+          },
           "from_interim": {
             "description": "Committed on interim STT text",
             "type": "boolean"
           },
           "llm_ttft_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "m2e_answer_ms": {
+            "description": "Speech end to the first non-filler agent audio",
             "format": "double",
             "type": "number"
           },
@@ -4811,6 +4838,11 @@
             "type": "string"
           },
           "stt_final_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "talkover_ms": {
+            "description": "Caller speech overlapping agent playout without a barge-in",
             "format": "double",
             "type": "number"
           },
